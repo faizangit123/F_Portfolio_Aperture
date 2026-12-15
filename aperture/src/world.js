@@ -179,11 +179,12 @@ export function setup(canvas,state,fail){
  key.intensity=index%2?1.6:2.15
  bounce.intensity=(index%2?14:4)+hit*24+4*flight
  }
- let mobile=w/h<.93,aspect=w/h
+ let mobile=w<=h,aspect=w/h
  let height=mobile?Math.max(12,6.35/aspect):Math.max(7.42,9.91/aspect)
  if(aspect>2)height=7.5
+ if(mobile&&h<700)height=Math.max(height,14.3)
  let center=mobile?.5:Math.min(.71,.5+.32/aspect)
- let vert=mobile?.311:.467
+ let vert=mobile?(h<700?.258:.302):.467
  center+=(.5-center)*zoom
  vert+=((mobile?.418:.446)-vert)*zoom
  height+=((mobile?Math.max(8.6,(5.47+ex*1.24)/aspect):Math.max(6.42,(6.5+ex)/aspect))-height)*zoom
@@ -199,7 +200,12 @@ export function setup(canvas,state,fail){
  if(slow>26&&limit>620000){limit*=.68;slow=0;resize()}
  }
  id=requestAnimationFrame(loop)
- canvas.addEventListener('webglcontextlost',fail)
- return ()=>{cancelAnimationFrame(id);window.removeEventListener('resize',resize);canvas.removeEventListener('webglcontextlost',fail);target.dispose();renderer.dispose()}
+ function lost(){
+ cancelAnimationFrame(id)
+ window.removeEventListener('resize',resize)
+ fail()
+ }
+ canvas.addEventListener('webglcontextlost',lost)
+ return ()=>{cancelAnimationFrame(id);window.removeEventListener('resize',resize);canvas.removeEventListener('webglcontextlost',lost);target.dispose();renderer.dispose()}
 }
 

@@ -4,17 +4,20 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 const b=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'})
 const url=process.env.URL||'http://127.0.0.1:5177'
+fs.mkdirSync('dist-review',{recursive:true})
 let errors=[],results=[]
 const names=['Overview','Work','Stack','Experience','Contact']
-const shot=async(p,n)=>p.screenshot({path:'proof/'+n+'.png'})
+const shot=async(p,n)=>p.screenshot({path:'dist-review/'+n+'.png'})
 const check=async(p,i)=>{
  await p.waitForSelector('.s'+i+':not(.moving)')
  await p.waitForTimeout(250)
  const issues=await p.evaluate(()=>{
  const r=s=>document.querySelector(s)?.getBoundingClientRect(), f=r('footer'),c=r('section'),t=r('.tools'),a=r('.adjust')
  const bad=[]
+ if(t&&a&&t.bottom>a.top+1)bad.push('slider overlaps controls')
+ if(!a&&t&&t.right>innerWidth+1)bad.push('tool strip overflow')
  if(c.bottom>f.y+1||c.y<r('header').bottom-1)bad.push('content bounds')
- if(t&&innerWidth/innerHeight<.93&&t.bottom>c.y&&!a)bad.push('tools overlap')
+ if(t&&matchMedia("(max-aspect-ratio: 1/1)").matches&&t.bottom>c.y&&!a)bad.push('tools overlap')
  if(a&&a.bottom>f.y+1)bad.push('range overlaps footer')
  for(let el of document.querySelectorAll('button,a,.line,small,p')){
  let box=el.getBoundingClientRect()
@@ -87,14 +90,15 @@ await check(p,1)
 const session=await p.context().newCDPSession(p)
 for(let [type,y] of [['touchStart',680],['touchMove',446],['touchEnd',446]])await session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:158,y}]})
 await check(p,2)
-for(let [width,height] of [[390,844],[320,568],[768,1024],[844,390],[1024,768],[2560,1080]]){
+for(let [width,height] of [[390,844],[320,568],[360,640],[568,320],[667,375],[720,720],[820,820],[540,720],[768,1024],[844,390],[1024,768],[2560,1080]]){
  await p.setViewportSize({width,height})
  await p.keyboard.press('Home')
  for(let i=0;i<5;i++){
  if(i)await p.keyboard.press('ArrowDown')
  await check(p,i)
- if(width===390)await shot(p,'mobile'+i)
- if(i>0&&i<4){await p.keyboard.press('ArrowRight');await check(p,i)}
+ if(width===390||width===568||width===320||width===720)await shot(p,'mobile'+width+'-'+i)
+ if(i>0&&i<4){for(let j=0;j<2;j++){await p.keyboard.press('ArrowRight');await check(p,i)}}
+ if(i===1){await p.getByLabel('Inspect mechanism').click();await check(p,i);await p.keyboard.press("Escape")}
  }
 }
 await p.context().close()
@@ -108,7 +112,7 @@ for(let i=0;i<5;i++){
  if(i===0)await shot(p,'fallback')
 }
 console.log(JSON.stringify({errors,results}))
-fs.writeFileSync('proof/report.json',JSON.stringify({browser:b.version(),errors,results},null,2))
+fs.writeFileSync('dist-review/report.json',JSON.stringify({browser:b.version(),errors,results},null,2))
 assert.equal(errors.length,0)
 assert.ok(results.every(r=>r.violations.length===0))
 }finally{await b.close()}

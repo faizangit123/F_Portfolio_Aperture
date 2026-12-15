@@ -8,6 +8,8 @@
   },
   "name": "aperture",
   "private": true,
+  "author": "Md Faizan",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
