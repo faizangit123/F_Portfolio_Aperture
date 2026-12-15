@@ -2,7 +2,9 @@
 
 **A portfolio in five interactive instruments**
 
-![Aperture opening with a detailed three-dimensional camera](aperture/proof/desktop.png)
+**[Open Aperture live ↗](https://faizanportfolioaperture.vercel.app/)**
+
+[![Aperture opening with a detailed three-dimensional camera](aperture/proof/desktop.png)](https://faizanportfolioaperture.vercel.app/)
 
 Drag an instrument to rotate it. Open the close-up view and use the slider to change the mechanism. In Work, Stack and Experience, use ← and → to browse the entries. Use ↑ and ↓ to switch chapters and Escape to leave a close-up.
 
