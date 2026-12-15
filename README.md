@@ -1,6 +1,6 @@
 # Aperture
 
-**A portfolio in five interactive instruments by [Md Faizan](https://github.com/faizangit123)**
+**A portfolio in five interactive instruments**
 
 ![Aperture opening with a detailed three-dimensional camera](aperture/proof/desktop.png)
 
